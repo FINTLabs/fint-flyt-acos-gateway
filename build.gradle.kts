@@ -68,6 +68,8 @@ dependencies {
 
     implementation(libs.flyt.gateway.starter)
     implementation(libs.flyt.cache)
+    // The FINT models bring Jackson 2.22.1, which Spring Boot 4 no longer manages; it has the CVEs in Dependabot alerts #41-#47.
+    implementation(platform(libs.jackson2.bom))
     implementation(libs.fint.model.resource)
     implementation(libs.fint.arkiv.resource.model)
     implementation(libs.fint.administrasjon.resource.model)
