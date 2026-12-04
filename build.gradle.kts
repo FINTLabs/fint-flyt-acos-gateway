@@ -92,3 +92,9 @@ tasks.test {
 tasks.named("check") {
     dependsOn("ktlintCheck")
 }
+
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xemit-jvm-type-annotations")
+    }
+}
