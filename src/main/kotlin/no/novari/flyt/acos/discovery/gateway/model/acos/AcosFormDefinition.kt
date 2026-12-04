@@ -9,6 +9,5 @@ data class AcosFormDefinition(
     val metadata: AcosFormMetadata? = null,
     @field:Valid
     val savedValues: AcosFormSavedValues? = null,
-    @field:Valid
     val steps: List<@Valid AcosFormStep>? = null,
 )

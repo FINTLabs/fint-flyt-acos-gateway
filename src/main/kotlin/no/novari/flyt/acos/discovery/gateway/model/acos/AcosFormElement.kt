@@ -9,6 +9,5 @@ data class AcosFormElement(
     val displayName: String? = null,
     @field:NotBlank
     val type: String? = null,
-    @field:Valid
     val elements: List<@Valid AcosFormElement>? = null,
 )
