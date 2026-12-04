@@ -11,11 +11,15 @@ data class AcosInstance(
     @field:Valid
     val metadata: AcosInstanceMetadata,
     @field:NotEmpty
-    @field:Valid
-    val elements: List<@NotNull AcosInstanceElement>,
+    val elements: List<
+        @NotNull @Valid
+        AcosInstanceElement,
+    >,
     @field:NotBlank
     @field:ValidBase64
     val formPdfBase64: String,
-    @field:Valid
-    val documents: List<@NotNull AcosDocument> = emptyList(),
+    val documents: List<
+        @NotNull @Valid
+        AcosDocument,
+    > = emptyList(),
 )
