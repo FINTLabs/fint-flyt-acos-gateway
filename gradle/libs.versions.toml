@@ -1,8 +1,8 @@
 [versions]
 spring-boot = "4.2.0"
 kotlin = "2.4.21"
-flyt-gateway-starter = "6.0.0-rc-9"
-flyt-cache = "4.0.0-rc-5"
+flyt-gateway-starter = "6.0.0"
+flyt-cache = "4.0.0"
 fint-model-resource = "1.0.1"
 fint-resource-model = "4.1.0"
 kotlin-logging = "8.0.7"
