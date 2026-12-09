@@ -67,6 +67,7 @@ dependencies {
     implementation("tools.jackson.module:jackson-module-kotlin")
 
     implementation(libs.flyt.gateway.starter)
+    implementation(libs.springdoc.openapi.webmvc.ui)
     implementation(libs.flyt.cache)
     // The FINT models bring Jackson 2.22.1, which Spring Boot 4 no longer manages; it has the CVEs in Dependabot alerts #41-#47.
     implementation(platform(libs.jackson2.bom))

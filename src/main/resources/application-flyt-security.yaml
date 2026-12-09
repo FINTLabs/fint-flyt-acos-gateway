@@ -4,3 +4,17 @@ novari:
       external:
         source-application: ACOS
         paths: /api/acos/**
+      # Swagger UI under /api, so only exact routes may be public. SwaggerAccessTest fails if the UI needs another.
+      public-paths:
+        - /api/acos/swagger-ui
+        - /api/acos/swagger-ui/index.html
+        - /api/acos/swagger-ui/index.css
+        - /api/acos/swagger-ui/swagger-ui.css
+        - /api/acos/swagger-ui/swagger-ui-bundle.js
+        - /api/acos/swagger-ui/swagger-ui-standalone-preset.js
+        - /api/acos/swagger-ui/swagger-initializer.js
+        - /api/acos/swagger-ui/favicon-16x16.png
+        - /api/acos/swagger-ui/favicon-32x32.png
+        - /api/acos/v3/api-docs
+        - /api/acos/v3/api-docs/swagger-config
+        - /api/acos/v3/api-docs.yaml

@@ -31,6 +31,10 @@ Example submission:
 Repeated element IDs are joined with newlines. Invalid submissions return 400; the processor returns 422 for unknown
 or deactivated integrations. Missing archive cases return 404.
 
+Swagger UI is at `/api/acos/swagger-ui`, with the OpenAPI document at `/api/acos/v3/api-docs` (`.yaml` for YAML).
+They lie under `/api`, where flyt-security-starter only allows exact public paths, so each file the UI loads is listed
+in `novari.flyt.security.public-paths`. `SwaggerAccessTest` fails if a springdoc upgrade needs another.
+
 ## Configuration
 
 `application.yaml` includes the Kafka, security, logging and OAuth client profiles. The source

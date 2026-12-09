@@ -21,3 +21,10 @@ spring:
   output:
     ansi:
       enabled: always
+
+springdoc:
+  default-produces-media-type: application/json
+  swagger-ui:
+    path: /api/acos/swagger-ui
+  api-docs:
+    path: /api/acos/v3/api-docs
