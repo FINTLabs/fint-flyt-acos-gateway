@@ -86,8 +86,8 @@ class AcosInstanceController(
             ApiResponse(
                 responseCode = "422",
                 description =
-                    "Instance was read but rejected: the mapped instance failed validation, or there is no " +
-                        "active integration for it.",
+                    "The instance was rejected during processing, for example because no active integration " +
+                        "exists for the form.",
                 content = [Content()],
             ),
             ApiResponse(
