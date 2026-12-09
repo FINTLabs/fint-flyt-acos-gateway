@@ -1,0 +1,607 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "description": "External API for receiving ACOS form definitions and instances in Flyt.",
+    "title": "Flyt ACOS Gateway API",
+    "version": "v1"
+  },
+  "tags": [
+    {
+      "description": "Receive ACOS form definitions as Flyt integration metadata.",
+      "name": "Metadata"
+    },
+    {
+      "description": "Receive ACOS instances and retrieve case information.",
+      "name": "Instances"
+    }
+  ],
+  "paths": {
+    "/api/acos/instances": {
+      "post": {
+        "description": "Receives an ACOS instance with the form PDF and attachments, and maps it to a Flyt instance.",
+        "operationId": "postInstance",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcosInstance"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Instance accepted for processing."
+          },
+          "400": {
+            "description": "Malformed request body, or a field that breaks its constraints."
+          },
+          "401": {
+            "description": "Missing or invalid bearer token, or a token from another client."
+          },
+          "413": {
+            "description": "Request is too large."
+          },
+          "422": {
+            "description": "The instance was rejected during processing, for example because no active integration exists for the form."
+          },
+          "500": {
+            "description": "File upload or other system error. Send the instance again later."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Submit instance",
+        "tags": [
+          "Instances"
+        ]
+      }
+    },
+    "/api/acos/instances/{sourceApplicationInstanceId}/case-info": {
+      "get": {
+        "description": "Returns the archive case, case manager, administrative unit and status for an ACOS instance.",
+        "operationId": "getInstanceCaseInfo",
+        "parameters": [
+          {
+            "description": "The `metadata.instanceId` the instance was sent with.",
+            "example": 123456,
+            "in": "path",
+            "name": "sourceApplicationInstanceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseInfo"
+                }
+              }
+            },
+            "description": "Case found."
+          },
+          "401": {
+            "description": "Missing or invalid bearer token, or a token from another client."
+          },
+          "404": {
+            "description": "No archived case: the instance is unknown, still in progress, or failed."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get case information",
+        "tags": [
+          "Instances"
+        ]
+      }
+    },
+    "/api/acos/metadata": {
+      "post": {
+        "description": "Receives an ACOS form definition and publishes it as integration metadata in Flyt.",
+        "operationId": "postIntegrationMetadata",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcosFormDefinition"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Form definition accepted."
+          },
+          "400": {
+            "description": "Form definition could not be read."
+          },
+          "401": {
+            "description": "Missing or invalid bearer token, or a token from another client."
+          },
+          "422": {
+            "description": "Form definition was read but rejected by the validator."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Submit form definition",
+        "tags": [
+          "Metadata"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AcosDocument": {
+        "type": "object",
+        "description": "Attachment with Base64 content.",
+        "properties": {
+          "base64": {
+            "type": "string",
+            "description": "File content, Base64-encoded.",
+            "example": "JVBERi0xLjQK"
+          },
+          "encoding": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Encoding of the file.",
+            "example": "UTF-8"
+          },
+          "name": {
+            "type": "string",
+            "description": "File name.",
+            "example": "vedlegg.pdf",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "description": "Media type of the file.",
+            "example": "application/pdf"
+          }
+        },
+        "required": [
+          "base64",
+          "name",
+          "type"
+        ]
+      },
+      "AcosFormDefinition": {
+        "type": "object",
+        "description": "ACOS form definition that is mapped to Flyt integration metadata.",
+        "properties": {
+          "metadata": {
+            "description": "Form metadata.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AcosFormMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "savedValues": {
+            "description": "Saved values: form elements filled in by logic in the form.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AcosFormSavedValues"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steps": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Form steps with their elements.",
+            "items": {
+              "$ref": "#/components/schemas/AcosFormStep"
+            }
+          }
+        },
+        "required": [
+          "metadata"
+        ]
+      },
+      "AcosFormElement": {
+        "type": "object",
+        "description": "Form element. Elements of type `Group` contain nested elements; other elements need an `id`.",
+        "properties": {
+          "displayName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Element name shown in Flyt.",
+            "example": "Fødselsdato",
+            "minLength": 1
+          },
+          "elements": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Nested elements, for `Group` elements.",
+            "items": {
+              "$ref": "#/components/schemas/AcosFormElement"
+            }
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Element id. Instances send values under this id.",
+            "example": "1"
+          },
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Element type, such as `Group`, `Text` or `NumberBox`.",
+            "example": "NumberBox",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "displayName",
+          "type"
+        ]
+      },
+      "AcosFormMetadata": {
+        "type": "object",
+        "description": "Metadata that identifies an ACOS form.",
+        "properties": {
+          "formDisplayName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Form name.",
+            "example": "Test integration",
+            "minLength": 1
+          },
+          "formId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ACOS form id. Used as source application integration id in Flyt.",
+            "example": "Test0488",
+            "minLength": 1
+          },
+          "formUri": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Link to the form in ACOS.",
+            "example": "https://edit.acos.com?formid=test0488"
+          },
+          "version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Form version.",
+            "example": 1
+          }
+        },
+        "required": [
+          "formDisplayName",
+          "formId",
+          "version"
+        ]
+      },
+      "AcosFormSavedValues": {
+        "type": "object",
+        "description": "Saved values in the form.",
+        "properties": {
+          "displayName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name shown in Flyt.",
+            "example": "SavedValues",
+            "minLength": 1
+          },
+          "elements": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Form elements.",
+            "items": {
+              "$ref": "#/components/schemas/AcosFormElement"
+            }
+          }
+        },
+        "required": [
+          "displayName"
+        ]
+      },
+      "AcosFormStep": {
+        "type": "object",
+        "description": "Step in the form.",
+        "properties": {
+          "displayName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Step name shown in Flyt.",
+            "example": "Person med valg",
+            "minLength": 1
+          },
+          "elements": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Form elements in the step.",
+            "items": {
+              "$ref": "#/components/schemas/AcosFormElement"
+            }
+          }
+        },
+        "required": [
+          "displayName"
+        ]
+      },
+      "AcosInstance": {
+        "type": "object",
+        "description": "ACOS instance that is mapped to a Flyt instance.",
+        "properties": {
+          "documents": {
+            "type": "array",
+            "description": "Attachments.",
+            "items": {
+              "$ref": "#/components/schemas/AcosDocument"
+            }
+          },
+          "elements": {
+            "type": "array",
+            "description": "Form values. Values with the same `id` are joined with line breaks.",
+            "items": {
+              "$ref": "#/components/schemas/AcosInstanceElement"
+            },
+            "minItems": 1
+          },
+          "formPdfBase64": {
+            "type": "string",
+            "description": "The filled-in form as PDF, Base64-encoded.",
+            "example": "JVBERi0xLjQK",
+            "minLength": 1
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/AcosInstanceMetadata",
+            "description": "Instance metadata."
+          }
+        },
+        "required": [
+          "elements",
+          "formPdfBase64",
+          "metadata"
+        ]
+      },
+      "AcosInstanceElement": {
+        "type": "object",
+        "description": "Form value.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Element id from the form definition.",
+            "example": "1",
+            "minLength": 1
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Value.",
+            "example": "01.01.2000"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "AcosInstanceMetadata": {
+        "type": "object",
+        "description": "Metadata that identifies an ACOS instance.",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "description": "ACOS form id, as in the form definition.",
+            "example": "Test0488",
+            "minLength": 1
+          },
+          "instanceId": {
+            "type": "string",
+            "description": "ACOS instance id. Used as source application instance id in Flyt.",
+            "example": "123456",
+            "minLength": 1
+          },
+          "instanceUri": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Link to the instance in ACOS."
+          }
+        },
+        "required": [
+          "formId",
+          "instanceId"
+        ]
+      },
+      "AdministrativeUnit": {
+        "type": "object",
+        "description": "Administrative unit.",
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name.",
+            "example": "Seksjon for opplæring"
+          }
+        }
+      },
+      "CaseInfo": {
+        "type": "object",
+        "description": "Archive case for an ACOS instance.",
+        "properties": {
+          "administrativeUnit": {
+            "description": "Administrative unit.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AdministrativeUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "archiveCaseId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Archive case id.",
+            "example": "2026/456"
+          },
+          "caseManager": {
+            "description": "Case manager.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CaseManager"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "instanceId": {
+            "type": "string",
+            "description": "ACOS instance id.",
+            "example": "123456"
+          },
+          "status": {
+            "description": "Case status.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CaseStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "instanceId"
+        ]
+      },
+      "CaseManager": {
+        "type": "object",
+        "description": "Case manager.",
+        "properties": {
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Email address.",
+            "example": "kari.nordmann@example.com"
+          },
+          "firstName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "First name.",
+            "example": "Kari"
+          },
+          "lastName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Last name.",
+            "example": "Nordmann"
+          },
+          "middleName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Middle name."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Phone number.",
+            "example": "99887766"
+          }
+        }
+      },
+      "CaseStatus": {
+        "type": "object",
+        "description": "Case status.",
+        "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Code.",
+            "example": "B"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name.",
+            "example": "Under behandling"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  }
+}

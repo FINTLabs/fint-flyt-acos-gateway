@@ -39,6 +39,11 @@ class SwaggerAccessTest {
     private lateinit var jwtDecoder: JwtDecoder
 
     @Test
+    fun `docs openapi json matches the generated OpenAPI document`() {
+        assertOpenApiFileIsUpToDate(getWithoutToken("$API_BASE/v3/api-docs").contentAsString)
+    }
+
+    @Test
     fun `Swagger UI and everything it loads are public`() {
         val redirect = getWithoutToken("$API_BASE/swagger-ui")
         assertThat(redirect.status).isEqualTo(302)
