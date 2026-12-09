@@ -37,10 +37,9 @@ class AcosInstanceController(
         description = "Returns the archive case, case manager, administrative unit and status for an ACOS instance.",
         responses = [
             ApiResponse(responseCode = "200", description = "Case found."),
-            ApiResponse(responseCode = "401", description = "Missing or invalid bearer token.", content = [Content()]),
             ApiResponse(
-                responseCode = "403",
-                description = "Source application is not authorized.",
+                responseCode = "401",
+                description = "Missing or invalid bearer token, or a token from another client.",
                 content = [Content()],
             ),
             ApiResponse(
@@ -74,17 +73,21 @@ class AcosInstanceController(
         description = "Receives an ACOS instance with the form PDF and attachments, and maps it to a Flyt instance.",
         responses = [
             ApiResponse(responseCode = "202", description = "Instance accepted for processing.", content = [Content()]),
-            ApiResponse(responseCode = "400", description = "Invalid instance payload."),
-            ApiResponse(responseCode = "401", description = "Missing or invalid bearer token.", content = [Content()]),
             ApiResponse(
-                responseCode = "403",
-                description = "Source application is not authorized.",
+                responseCode = "400",
+                description = "Malformed request body, or a field that breaks its constraints.",
+            ),
+            ApiResponse(
+                responseCode = "401",
+                description = "Missing or invalid bearer token, or a token from another client.",
                 content = [Content()],
             ),
             ApiResponse(responseCode = "413", description = "Request is too large.", content = [Content()]),
             ApiResponse(
                 responseCode = "422",
-                description = "Instance was rejected: validation error, or no active integration for it.",
+                description =
+                    "Instance was read but rejected: the mapped instance failed validation, or there is no " +
+                        "active integration for it.",
                 content = [Content()],
             ),
             ApiResponse(
