@@ -34,13 +34,16 @@ class AcosIntegrationMetadataController(
                 description = "Form definition could not be read.",
                 content = [Content()],
             ),
-            ApiResponse(responseCode = "401", description = "Missing or invalid bearer token.", content = [Content()]),
             ApiResponse(
-                responseCode = "403",
-                description = "Source application is not authorized.",
+                responseCode = "401",
+                description = "Missing or invalid bearer token, or a token from another client.",
                 content = [Content()],
             ),
-            ApiResponse(responseCode = "422", description = "Invalid form definition.", content = [Content()]),
+            ApiResponse(
+                responseCode = "422",
+                description = "Form definition was read but rejected by the validator.",
+                content = [Content()],
+            ),
         ],
     )
     @PostMapping
