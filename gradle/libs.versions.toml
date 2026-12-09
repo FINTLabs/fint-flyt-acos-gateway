@@ -2,6 +2,7 @@
 spring-boot = "4.2.0"
 kotlin = "2.4.21"
 flyt-gateway-starter = "6.0.0"
+springdoc = "3.2.1"
 flyt-cache = "4.0.0"
 fint-model-resource = "1.0.1"
 fint-resource-model = "4.1.0"
@@ -18,6 +19,7 @@ commons-lang3 = "3.22.0"
 jackson2-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "jackson2" }
 spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
 flyt-gateway-starter = { module = "no.novari:flyt-gateway-starter", version.ref = "flyt-gateway-starter" }
+springdoc-openapi-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
 flyt-cache = { module = "no.novari:flyt-cache", version.ref = "flyt-cache" }
 fint-model-resource = { module = "no.novari:fint-model-resource", version.ref = "fint-model-resource" }
 fint-arkiv-resource-model = { module = "no.novari:fint-arkiv-resource-model-java", version.ref = "fint-resource-model" }
