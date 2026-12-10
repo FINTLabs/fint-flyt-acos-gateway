@@ -51,7 +51,7 @@ class AcosInstanceController(
     )
     @GetMapping("{sourceApplicationInstanceId}/case-info")
     fun getInstanceCaseInfo(
-        @Parameter(description = "The `metadata.instanceId` the instance was sent with.", example = "123456")
+        @Parameter(description = "The `metadata.instanceId` the instance was sent with.", example = "k3f9q2")
         @PathVariable sourceApplicationInstanceId: String,
     ): ResponseEntity<CaseInfo> {
         val caseInfo =

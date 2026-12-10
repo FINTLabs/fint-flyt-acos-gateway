@@ -68,7 +68,7 @@
         "parameters": [
           {
             "description": "The `metadata.instanceId` the instance was sent with.",
-            "example": 123456,
+            "example": "k3f9q2",
             "in": "path",
             "name": "sourceApplicationInstanceId",
             "required": true,
