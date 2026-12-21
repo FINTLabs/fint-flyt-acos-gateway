@@ -184,10 +184,14 @@ class InvalidInstanceRequestAdviceTest {
         val mimeType = "bad\r\n\t\"" + "x".repeat(300)
         val message = postInvalidDocumentType(mimeType)
 
-        assertThat(message).contains("mimeType=\"bad\\r\\n\\t\\\"")
+        // Spring 7.1.1+ strips CR/LF from the media type before we see it, so only assert what we control.
+        assertThat(message).contains("\\t\\\"")
         assertThat(message).doesNotContain("\r", "\n", "\t", "x".repeat(256))
         val loggedMimeType = message.substringAfter("mimeType=")
-        assertThat(jacksonObjectMapper().readValue(loggedMimeType, String::class.java)).isEqualTo(mimeType.take(256))
+        assertThat(jacksonObjectMapper().readValue(loggedMimeType, String::class.java))
+            .startsWith("bad")
+            .contains("\t\"")
+            .hasSize(256)
         val responseMessage = jacksonObjectMapper().readTree(response.contentAsByteArray)["message"].asString()
         assertThat(responseMessage).contains(loggedMimeType).doesNotContain("\r", "\n", "\t", "x".repeat(256))
     }
