@@ -25,6 +25,10 @@ spring:
 springdoc:
   writer-with-order-by-keys: true
   default-produces-media-type: application/json
+  model-converters:
+    kotlin-request-schema-customizer:
+      # Keep fields required by Bean Validation in the OpenAPI schema even when Kotlin defaults them to null.
+      enabled: false
   swagger-ui:
     path: /api/acos/swagger-ui
   api-docs:
