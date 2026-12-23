@@ -41,13 +41,16 @@
             "description": "Missing or invalid bearer token, or a token from another client."
           },
           "413": {
-            "description": "Request is too large."
+            "description": "Request or document is too large."
           },
           "422": {
-            "description": "The instance was rejected during processing, for example because no active integration exists for the form."
+            "description": "The instance was rejected during processing: a document Flyt cannot store, or no active integration for the form."
           },
           "500": {
-            "description": "File upload or other system error. Send the instance again later."
+            "description": "System error in the gateway. Send the instance again later."
+          },
+          "502": {
+            "description": "Flyt could not store a document. Send the instance again later."
           }
         },
         "security": [
@@ -93,6 +96,12 @@
           },
           "404": {
             "description": "No archived case: the instance is unknown, still in progress, or failed."
+          },
+          "500": {
+            "description": "System error in the gateway."
+          },
+          "502": {
+            "description": "Flyt or the archive could not look up the case. Try again later."
           }
         },
         "security": [

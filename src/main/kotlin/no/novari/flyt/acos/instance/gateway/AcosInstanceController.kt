@@ -47,6 +47,12 @@ class AcosInstanceController(
                 description = "No archived case: the instance is unknown, still in progress, or failed.",
                 content = [Content()],
             ),
+            ApiResponse(responseCode = "500", description = "System error in the gateway.", content = [Content()]),
+            ApiResponse(
+                responseCode = "502",
+                description = "Flyt or the archive could not look up the case. Try again later.",
+                content = [Content()],
+            ),
         ],
     )
     @GetMapping("{sourceApplicationInstanceId}/case-info")
@@ -82,17 +88,22 @@ class AcosInstanceController(
                 description = "Missing or invalid bearer token, or a token from another client.",
                 content = [Content()],
             ),
-            ApiResponse(responseCode = "413", description = "Request is too large.", content = [Content()]),
+            ApiResponse(responseCode = "413", description = "Request or document is too large.", content = [Content()]),
             ApiResponse(
                 responseCode = "422",
                 description =
-                    "The instance was rejected during processing, for example because no active integration " +
-                        "exists for the form.",
+                    "The instance was rejected during processing: a document Flyt cannot store, or no active " +
+                        "integration for the form.",
                 content = [Content()],
             ),
             ApiResponse(
                 responseCode = "500",
-                description = "File upload or other system error. Send the instance again later.",
+                description = "System error in the gateway. Send the instance again later.",
+                content = [Content()],
+            ),
+            ApiResponse(
+                responseCode = "502",
+                description = "Flyt could not store a document. Send the instance again later.",
                 content = [Content()],
             ),
         ],

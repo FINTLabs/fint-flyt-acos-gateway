@@ -22,8 +22,10 @@ import org.springframework.test.web.client.match.MockRestRequestMatchers.method
 import org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo
 import org.springframework.test.web.client.response.MockRestResponseCreators.withStatus
 import org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess
-import org.springframework.web.client.HttpServerErrorException
+import org.springframework.web.client.HttpClientErrorException
 import org.springframework.web.client.RestClient
+import org.springframework.web.server.ResponseStatusException
+import java.io.IOException
 import java.time.Instant
 
 class ArchiveGatewayClientTest {
@@ -84,12 +86,32 @@ class ArchiveGatewayClientTest {
     }
 
     @Test
-    fun `server error is thrown`() {
+    fun `server error gives 502`() {
         server
             .expect(requestTo("$baseUrl/arkiv/saker?archiveInstanceId=2024%2F123"))
             .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE))
 
-        assertThrows<HttpServerErrorException> { client.getCaseWithFilteredJournalposts("2024/123") }
+        val ex = assertThrows<ResponseStatusException> { client.getCaseWithFilteredJournalposts("2024/123") }
+        assertThat(ex.statusCode).isEqualTo(HttpStatus.BAD_GATEWAY)
+    }
+
+    @Test
+    fun `no answer gives 502`() {
+        server
+            .expect(requestTo("$baseUrl/arkiv/saker?archiveInstanceId=2024%2F123"))
+            .andRespond { throw IOException("Connection refused") }
+
+        val ex = assertThrows<ResponseStatusException> { client.getCaseWithFilteredJournalposts("2024/123") }
+        assertThat(ex.statusCode).isEqualTo(HttpStatus.BAD_GATEWAY)
+    }
+
+    @Test
+    fun `other client errors are thrown as they are`() {
+        server
+            .expect(requestTo("$baseUrl/arkiv/saker?archiveInstanceId=2024%2F123"))
+            .andRespond(withStatus(HttpStatus.FORBIDDEN))
+
+        assertThrows<HttpClientErrorException.Forbidden> { client.getCaseWithFilteredJournalposts("2024/123") }
     }
 
     private fun tokenPerRegistration() =

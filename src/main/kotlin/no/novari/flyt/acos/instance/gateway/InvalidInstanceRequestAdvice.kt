@@ -2,17 +2,21 @@ package no.novari.flyt.acos.instance.gateway
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.servlet.http.HttpServletRequest
+import no.novari.flyt.gateway.instance.error.GatewayExceptionHandler
 import org.springframework.core.Ordered
 import org.springframework.core.annotation.Order
+import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
+import org.springframework.http.HttpStatusCode
 import org.springframework.http.InvalidMediaTypeException
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.validation.FieldError
 import org.springframework.web.bind.MethodArgumentNotValidException
-import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.context.request.ServletWebRequest
+import org.springframework.web.context.request.WebRequest
 import tools.jackson.core.JacksonException
 import tools.jackson.core.exc.StreamReadException
 import tools.jackson.databind.DatabindException
@@ -24,12 +28,29 @@ import java.time.OffsetDateTime
 private val log = KotlinLogging.logger {}
 private val documentTypePath = Regex("""documents\.\[\d+]\.type""")
 
+/**
+ * Explains an invalid ACOS request in a 400. Everything else, such as a 502 from archive-gateway or file-service, is
+ * answered by the starter's [GatewayExceptionHandler].
+ */
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice(assignableTypes = [AcosInstanceController::class])
 class InvalidInstanceRequestAdvice(
     private val objectMapper: ObjectMapper,
-) {
-    @ExceptionHandler(HttpMessageNotReadableException::class)
+) : GatewayExceptionHandler() {
+    override fun handleHttpMessageNotReadable(
+        ex: HttpMessageNotReadableException,
+        headers: HttpHeaders,
+        status: HttpStatusCode,
+        request: WebRequest,
+    ): ResponseEntity<Any> = handleUnreadableRequest(ex, request.servletRequest()).asAny()
+
+    override fun handleMethodArgumentNotValid(
+        ex: MethodArgumentNotValidException,
+        headers: HttpHeaders,
+        status: HttpStatusCode,
+        request: WebRequest,
+    ): ResponseEntity<Any> = handleValidationFailure(ex, request.servletRequest()).asAny()
+
     fun handleUnreadableRequest(
         exception: HttpMessageNotReadableException,
         request: HttpServletRequest,
@@ -126,7 +147,6 @@ class InvalidInstanceRequestAdvice(
         return badRequest(message, request)
     }
 
-    @ExceptionHandler(MethodArgumentNotValidException::class)
     fun handleValidationFailure(
         exception: MethodArgumentNotValidException,
         request: HttpServletRequest,
@@ -142,6 +162,10 @@ class InvalidInstanceRequestAdvice(
             }
         return badRequest(message, request)
     }
+
+    private fun WebRequest.servletRequest(): HttpServletRequest = (this as ServletWebRequest).request
+
+    private fun ResponseEntity<*>.asAny(): ResponseEntity<Any> = ResponseEntity(body, headers, statusCode)
 
     private fun badRequest(
         message: String,
